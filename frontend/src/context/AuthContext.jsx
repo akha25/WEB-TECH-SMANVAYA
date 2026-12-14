@@ -3,7 +3,12 @@ import axios from 'axios';
 
 const AuthContext = createContext();
 
+const localHostnames = new Set(['localhost', '127.0.0.1', '[::1]']);
+const authAvailable = localHostnames.has(window.location.hostname);
 const API_URL = 'http://localhost:5000/api';
+const requireLocalAuth = () => {
+  if (!authAvailable) throw new Error('Sign-in is not available on the hosted demo.');
+};
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -11,7 +16,7 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     const token = localStorage.getItem('token');
-    if (token) {
+    if (authAvailable && token) {
       fetchUser(token);
     } else {
       setLoading(false);
@@ -32,6 +37,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const login = async (email, password) => {
+    requireLocalAuth();
     const res = await axios.post(`${API_URL}/auth/login`, { email, password });
     localStorage.setItem('token', res.data.token);
     setUser(res.data.user);
@@ -39,6 +45,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = async (userData) => {
+    requireLocalAuth();
     const res = await axios.post(`${API_URL}/auth/register`, userData);
     localStorage.setItem('token', res.data.token);
     setUser(res.data.user);
@@ -51,6 +58,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const updateProfile = async (updates) => {
+    requireLocalAuth();
     const token = localStorage.getItem('token');
     const res = await axios.patch(`${API_URL}/auth/profile`, updates, {
       headers: { Authorization: `Bearer ${token}` },
@@ -60,7 +68,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, updateProfile }}>
+    <AuthContext.Provider value={{ user, loading, authAvailable, login, register, logout, updateProfile }}>
       {children}
     </AuthContext.Provider>
   );

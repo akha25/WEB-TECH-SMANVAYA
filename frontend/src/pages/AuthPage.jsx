@@ -10,7 +10,7 @@ const AuthPage = () => {
   const mode = searchParams.get('mode') || 'login';
   const isLogin = mode === 'login';
   const navigate = useNavigate();
-  const { login, register } = useAuth();
+  const { login, register, authAvailable } = useAuth();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -26,6 +26,7 @@ const AuthPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!authAvailable) return;
     setError('');
     setLoading(true);
 
@@ -142,6 +143,12 @@ const AuthPage = () => {
             )}
           </AnimatePresence>
 
+          {!authAvailable && (
+            <p role="status" className="glass rounded-2xl border border-border p-5 text-sm">
+              Sign-in and registration are not available on this hosted demo. Run Samanvaya locally with its backend to use an account.
+            </p>
+          )}
+          {authAvailable && <>
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             {!isLogin && (
               <div className="flex flex-col gap-2">
@@ -204,6 +211,7 @@ const AuthPage = () => {
               {isLogin ? 'Create one' : 'Sign in here'}
             </button>
           </div>
+          </>}
         </motion.div>
       </div>
     </div>
