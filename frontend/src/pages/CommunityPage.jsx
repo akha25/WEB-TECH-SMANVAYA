@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
-import axios from 'axios';
+import axios from '../api';
 import { Send, Heart, MessageSquare, Share2, Award, Lightbulb, Utensils, Zap, Plus, Filter, CheckCircle2 } from 'lucide-react';
 
 const PostCard = ({ post, onReact, delay }) => {
@@ -87,7 +87,7 @@ const CommunityPage = () => {
   const fetchPosts = async () => {
     try {
       const token = localStorage.getItem('token');
-      const res = await axios.get('http://localhost:5000/api/posts', {
+      const res = await axios.get('/posts', {
         headers: { Authorization: `Bearer ${token}` }
       });
       setPosts(res.data);
@@ -102,7 +102,7 @@ const CommunityPage = () => {
     e.preventDefault();
     try {
       const token = localStorage.getItem('token');
-      await axios.post('http://localhost:5000/api/posts', newPost, {
+      await axios.post('/posts', newPost, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setShowCompose(false);
@@ -116,7 +116,7 @@ const CommunityPage = () => {
   const handleReact = async (id, emoji) => {
     try {
       const token = localStorage.getItem('token');
-      await axios.patch(`http://localhost:5000/api/posts/${id}/react`, { reaction: emoji }, {
+      await axios.patch(`/posts/${id}/react`, { reaction: emoji }, {
         headers: { Authorization: `Bearer ${token}` }
       });
       fetchPosts();

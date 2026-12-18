@@ -148,9 +148,11 @@ cp .env.example .env
 Ensure your `backend/.env` contains:
 ```env
 PORT=5000
-JWT_SECRET=samanvaya_super_secure_jwt_secret_key_2026
+JWT_SECRET=
 NODE_ENV=development
 ```
+
+Generate a unique signing secret with `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"` and set `JWT_SECRET`. For hosted sign-in, set the frontend build variable `VITE_API_URL` to the HTTPS backend URL ending in `/api`, and set the backend variable `CLIENT_ORIGINS` to the frontend's exact origin. The hosted demo keeps sign-in disabled until an API URL is configured. Initialize or migrate the production database separately before starting the backend.
 
 ### 5. Seed the Database (Optional)
 Populate initial demo users, goals, and exercise categories:

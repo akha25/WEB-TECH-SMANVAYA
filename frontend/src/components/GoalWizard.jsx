@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Target, Calendar, Clock, Award, X, ChevronRight, CheckCircle2 } from 'lucide-react';
-import axios from 'axios';
+import axios from '../api';
 
 const GoalWizard = ({ isOpen, onClose, onGoalCreated }) => {
   const [step, setStep] = useState(1);
@@ -23,7 +23,7 @@ const GoalWizard = ({ isOpen, onClose, onGoalCreated }) => {
     e.preventDefault();
     try {
       const token = localStorage.getItem('token');
-      await axios.post('http://localhost:5000/api/goals', formData, {
+      await axios.post('/goals', formData, {
         headers: { Authorization: `Bearer ${token}` }
       });
       onGoalCreated();

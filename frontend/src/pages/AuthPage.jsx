@@ -26,7 +26,7 @@ const AuthPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!authAvailable) return;
+    if (!authAvailable || loading) return;
     setError('');
     setLoading(true);
 
@@ -152,10 +152,13 @@ const AuthPage = () => {
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             {!isLogin && (
               <div className="flex flex-col gap-2">
-                <label className="text-xs font-bold text-textMuted uppercase tracking-wider ml-1">Full Name</label>
+                <label htmlFor="auth-name" className="text-xs font-bold text-textMuted uppercase tracking-wider ml-1">Full Name</label>
                 <input
                   type="text"
                   name="name"
+                  id="auth-name"
+                  autoComplete="name"
+                  maxLength={100}
                   required
                   className="glass bg-transparent px-5 py-4 rounded-2xl border-border focus:border-accent outline-none transition-colors"
                   placeholder="Priya Sharma"
@@ -166,10 +169,13 @@ const AuthPage = () => {
             )}
 
             <div className="flex flex-col gap-2">
-              <label className="text-xs font-bold text-textMuted uppercase tracking-wider ml-1">Email Address</label>
+              <label htmlFor="auth-email" className="text-xs font-bold text-textMuted uppercase tracking-wider ml-1">Email Address</label>
               <input
                 type="email"
                 name="email"
+                id="auth-email"
+                autoComplete="email"
+                maxLength={254}
                 required
                 className="glass bg-transparent px-5 py-4 rounded-2xl border-border focus:border-accent outline-none transition-colors"
                 placeholder="priya@email.com"
@@ -179,10 +185,13 @@ const AuthPage = () => {
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="text-xs font-bold text-textMuted uppercase tracking-wider ml-1">Password</label>
+              <label htmlFor="auth-password" className="text-xs font-bold text-textMuted uppercase tracking-wider ml-1">Password</label>
               <input
                 type="password"
                 name="password"
+                id="auth-password"
+                autoComplete={isLogin ? 'current-password' : 'new-password'}
+                minLength={isLogin ? undefined : 8}
                 required
                 className="glass bg-transparent px-5 py-4 rounded-2xl border-border focus:border-accent outline-none transition-colors"
                 placeholder="••••••••"

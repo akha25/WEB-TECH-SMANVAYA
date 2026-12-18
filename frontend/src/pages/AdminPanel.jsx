@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import axios from 'axios';
+import axios from '../api';
 import { Users, FileText, Clock, Heart, Trash2, Edit3, Shield, User as UserIcon } from 'lucide-react';
 
 const AdminPanel = () => {
@@ -16,8 +16,8 @@ const AdminPanel = () => {
     try {
       const token = localStorage.getItem('token');
       const [statsRes, usersRes] = await Promise.all([
-        axios.get('http://localhost:5000/api/admin/stats', { headers: { Authorization: `Bearer ${token}` } }),
-        axios.get('http://localhost:5000/api/admin/users', { headers: { Authorization: `Bearer ${token}` } }),
+        axios.get('/admin/stats', { headers: { Authorization: `Bearer ${token}` } }),
+        axios.get('/admin/users', { headers: { Authorization: `Bearer ${token}` } }),
       ]);
       setStats(statsRes.data);
       setUsers(usersRes.data);
@@ -31,7 +31,7 @@ const AdminPanel = () => {
   const handleRoleChange = async (id, newRole) => {
     try {
       const token = localStorage.getItem('token');
-      await axios.patch(`http://localhost:5000/api/admin/users/${id}/role`, { role: newRole }, {
+      await axios.patch(`/admin/users/${id}/role`, { role: newRole }, {
         headers: { Authorization: `Bearer ${token}` }
       });
       fetchAdminData();
@@ -44,7 +44,7 @@ const AdminPanel = () => {
     if (!window.confirm('Are you sure you want to remove this user?')) return;
     try {
       const token = localStorage.getItem('token');
-      await axios.delete(`http://localhost:5000/api/admin/users/${id}`, {
+      await axios.delete(`/admin/users/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       fetchAdminData();

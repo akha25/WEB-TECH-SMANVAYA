@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
-import axios from 'axios';
+import axios from '../api';
 import { Flame, Beef, Wheat, Droplets, Plus, Trash2, Clock, Utensils } from 'lucide-react';
 
 const MacroProgress = ({ label, val = 0, goal = 1, color, icon: Icon }) => {
@@ -49,7 +49,7 @@ const NutritionPage = () => {
   const fetchFoodLogs = async () => {
     try {
       const token = localStorage.getItem('token');
-      const res = await axios.get('http://localhost:5000/api/food/logs', {
+      const res = await axios.get('/food/logs', {
         headers: { Authorization: `Bearer ${token}` },
         params: { date: new Date().toISOString().split('T')[0] }
       });
@@ -65,7 +65,7 @@ const NutritionPage = () => {
     e.preventDefault();
     try {
       const token = localStorage.getItem('token');
-      await axios.post('http://localhost:5000/api/food/log', newFood, {
+      await axios.post('/food/log', newFood, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setShowAddModal(false);
@@ -79,7 +79,7 @@ const NutritionPage = () => {
   const handleDeleteFood = async (id) => {
     try {
       const token = localStorage.getItem('token');
-      await axios.delete(`http://localhost:5000/api/food/logs/${id}`, {
+      await axios.delete(`/food/logs/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       fetchFoodLogs();

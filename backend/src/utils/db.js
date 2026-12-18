@@ -11,7 +11,7 @@ let sequelize;
 
 if (isSqlite) {
   const dbPath = process.env.DB_STORAGE 
-    ? path.resolve(process.env.DB_STORAGE) 
+    ? process.env.DB_STORAGE === ':memory:' ? ':memory:' : path.resolve(process.env.DB_STORAGE)
     : path.resolve(__dirname, '../../database.sqlite');
 
   sequelize = new Sequelize({

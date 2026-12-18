@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
-import axios from 'axios';
+import axios from '../api';
 import MiniLineChart from '../components/charts/MiniLineChart';
 import BarChart from '../components/charts/BarChart';
 import GoalWizard from '../components/GoalWizard';
@@ -148,8 +148,8 @@ const Dashboard = () => {
     try {
       const token = localStorage.getItem('token');
       const [logsRes, goalsRes] = await Promise.all([
-        axios.get('http://localhost:5000/api/health/logs', { headers: { Authorization: `Bearer ${token}` } }),
-        axios.get('http://localhost:5000/api/goals', { headers: { Authorization: `Bearer ${token}` } })
+        axios.get('/health/logs', { headers: { Authorization: `Bearer ${token}` } }),
+        axios.get('/goals', { headers: { Authorization: `Bearer ${token}` } })
       ]);
       setLogs(logsRes.data);
       setGoals(goalsRes.data);
@@ -196,7 +196,7 @@ const Dashboard = () => {
       
       const payload = { date, [editingStat.type]: Number(editingStat.value) };
       
-      await axios.post('http://localhost:5000/api/health/log', payload, {
+      await axios.post('/health/log', payload, {
         headers: { Authorization: `Bearer ${token}` }
       });
       
