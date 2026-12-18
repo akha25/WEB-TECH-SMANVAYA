@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -6,20 +6,20 @@ import { AnimatePresence } from 'framer-motion';
 
 // Pages (Placeholder components)
 import LandingPage from './pages/LandingPage';
-import AuthPage from './pages/AuthPage';
-import OnboardingPage from './pages/OnboardingPage';
-import Dashboard from './pages/Dashboard';
-import HealthLog from './pages/HealthLog';
-import ProgressPage from './pages/ProgressPage';
-import NutritionPage from './pages/NutritionPage';
-import BadgesPage from './pages/BadgesPage';
-import RequestsPage from './pages/RequestsPage';
-import ProfilePage from './pages/ProfilePage';
-import AdminPanel from './pages/AdminPanel';
-import AnalyticsPage from './pages/AnalyticsPage';
-import WorkoutsPage from './pages/WorkoutsPage';
-import MindfulnessPage from './pages/MindfulnessPage';
-import CommunityPage from './pages/CommunityPage';
+const AuthPage = lazy(() => import('./pages/AuthPage'));
+const OnboardingPage = lazy(() => import('./pages/OnboardingPage'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const HealthLog = lazy(() => import('./pages/HealthLog'));
+const ProgressPage = lazy(() => import('./pages/ProgressPage'));
+const NutritionPage = lazy(() => import('./pages/NutritionPage'));
+const BadgesPage = lazy(() => import('./pages/BadgesPage'));
+const RequestsPage = lazy(() => import('./pages/RequestsPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const AdminPanel = lazy(() => import('./pages/AdminPanel'));
+const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
+const WorkoutsPage = lazy(() => import('./pages/WorkoutsPage'));
+const MindfulnessPage = lazy(() => import('./pages/MindfulnessPage'));
+const CommunityPage = lazy(() => import('./pages/CommunityPage'));
 
 import Navbar from './components/Navbar';
 import BottomNav from './components/BottomNav';
@@ -43,7 +43,8 @@ const AppContent = () => {
       <Navbar />
       <BottomNav />
       <AICoach />
-      <main className="pt-20 pb-10 px-4 md:px-8 max-w-7xl mx-auto">
+      <main id="main-content" tabIndex={-1} className="pt-20 pb-10 px-4 md:px-8 max-w-7xl mx-auto">
+        <Suspense fallback={<p role="status" className="py-12 text-center">Loading page...</p>}>
         <AnimatePresence mode="wait">
           <Routes>
             <Route path="/" element={<LandingPage />} />
@@ -63,6 +64,7 @@ const AppContent = () => {
             <Route path="/community" element={<ProtectedRoute><CommunityPage /></ProtectedRoute>} />
           </Routes>
         </AnimatePresence>
+        </Suspense>
       </main>
     </div>
   );

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
-import axios from 'axios';
+import axios from '../api';
 import { Save, CheckCircle2, Loader2 } from 'lucide-react';
 
 const HealthLog = () => {
@@ -38,7 +38,7 @@ const HealthLog = () => {
     try {
       const token = localStorage.getItem('token');
       // We don't await the alert, we want the user to feel the speed
-      axios.post('http://localhost:5000/api/health/log', optimisticData, {
+      axios.post('/health/log', optimisticData, {
         headers: { Authorization: `Bearer ${token}` }
       });
       

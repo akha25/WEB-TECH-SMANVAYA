@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
-import axios from 'axios';
+import axios from '../api';
 import { MessageSquare, Plus, CheckCircle2, Clock, Filter, Send } from 'lucide-react';
 
 const RequestsPage = () => {
@@ -24,7 +24,7 @@ const RequestsPage = () => {
     try {
       const token = localStorage.getItem('token');
       const endpoint = isUser ? '/requests/my' : '/requests/all';
-      const res = await axios.get(`http://localhost:5000/api${endpoint}`, {
+      const res = await axios.get(`${endpoint}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setRequests(res.data);
@@ -39,7 +39,7 @@ const RequestsPage = () => {
     e.preventDefault();
     try {
       const token = localStorage.getItem('token');
-      await axios.post('http://localhost:5000/api/requests', newRequest, {
+      await axios.post('/requests', newRequest, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setShowModal(false);
@@ -53,7 +53,7 @@ const RequestsPage = () => {
   const handleResolve = async (id) => {
     try {
       const token = localStorage.getItem('token');
-      await axios.patch(`http://localhost:5000/api/requests/${id}/resolve`, { response }, {
+      await axios.patch(`/requests/${id}/resolve`, { response }, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setResolvingId(null);

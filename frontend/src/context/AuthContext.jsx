@@ -1,12 +1,11 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import axios from '../api';
 
 const AuthContext = createContext();
 
 const localHostnames = new Set(['localhost', '127.0.0.1', '[::1]']);
-const authAvailable = localHostnames.has(window.location.hostname);
-const API_URL = 'http://localhost:5000/api';
-const requireLocalAuth = () => {
+const authAvailable = Boolean(import.meta.env.VITE_API_URL) || localHostnames.has(window.location.hostname);
+const requireAuthApi = () => {
   if (!authAvailable) throw new Error('Sign-in is not available on the hosted demo.');
 };
 
@@ -25,7 +24,7 @@ export const AuthProvider = ({ children }) => {
 
   const fetchUser = async (token) => {
     try {
-      const res = await axios.get(`${API_URL}/auth/me`, {
+      const res = await axios.get(`/auth/me`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setUser(res.data);
@@ -37,16 +36,16 @@ export const AuthProvider = ({ children }) => {
   };
 
   const login = async (email, password) => {
-    requireLocalAuth();
-    const res = await axios.post(`${API_URL}/auth/login`, { email, password });
+    requireAuthApi();
+    const res = await axios.post(`/auth/login`, { email, password });
     localStorage.setItem('token', res.data.token);
     setUser(res.data.user);
     return res.data.user;
   };
 
   const register = async (userData) => {
-    requireLocalAuth();
-    const res = await axios.post(`${API_URL}/auth/register`, userData);
+    requireAuthApi();
+    const res = await axios.post(`/auth/register`, userData);
     localStorage.setItem('token', res.data.token);
     setUser(res.data.user);
     return res.data.user;
@@ -58,9 +57,9 @@ export const AuthProvider = ({ children }) => {
   };
 
   const updateProfile = async (updates) => {
-    requireLocalAuth();
+    requireAuthApi();
     const token = localStorage.getItem('token');
-    const res = await axios.patch(`${API_URL}/auth/profile`, updates, {
+    const res = await axios.patch(`/auth/profile`, updates, {
       headers: { Authorization: `Bearer ${token}` },
     });
     setUser(res.data);

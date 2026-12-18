@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import axios from 'axios';
+import axios from '../api';
 import MiniLineChart from '../components/charts/MiniLineChart';
 import BarChart from '../components/charts/BarChart';
 import { Activity, Flame, Scale, Droplets, Moon } from 'lucide-react';
@@ -22,7 +22,7 @@ const ProgressPage = () => {
     const fetchData = async () => {
       try {
         const token = localStorage.getItem('token');
-        const res = await axios.get('http://localhost:5000/api/health/logs', {
+        const res = await axios.get('/health/logs', {
           headers: { Authorization: `Bearer ${token}` }
         });
         setLogs(res.data.reverse());

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
-import axios from 'axios';
+import axios from '../api';
 import { 
   Dumbbell, Plus, Trash2, Calendar, Clock, Flame, Award, 
   ChevronRight, Activity, Heart, Droplets, Moon, Utensils, 
@@ -101,10 +101,10 @@ const WorkoutsPage = () => {
         const headers = { Authorization: `Bearer ${token}` };
         
         const [workoutsRes, supplementsRes, healthRes, foodRes] = await Promise.all([
-          axios.get('http://localhost:5000/api/workouts', { headers }),
-          axios.get('http://localhost:5000/api/supplements', { headers }),
-          axios.get('http://localhost:5000/api/health/logs', { headers }),
-          axios.get('http://localhost:5000/api/food/logs', { headers })
+          axios.get('/workouts', { headers }),
+          axios.get('/supplements', { headers }),
+          axios.get('/health/logs', { headers }),
+          axios.get('/food/logs', { headers })
         ]);
 
         setWorkouts(workoutsRes.data);
@@ -390,7 +390,7 @@ const WorkoutsPage = () => {
           onClick={async () => {
             try {
               const token = localStorage.getItem('token');
-              await axios.post('http://localhost:5000/api/workouts', newWorkout, {
+              await axios.post('/workouts', newWorkout, {
                 headers: { Authorization: `Bearer ${token}` }
               });
               alert('Workout Logged! 🚀');
@@ -538,7 +538,7 @@ const WorkoutsPage = () => {
                     ...newSupplement,
                     name: newSupplement.name === 'Custom' ? newSupplement.customName : newSupplement.name
                   };
-                  await axios.post('http://localhost:5000/api/supplements', data, {
+                  await axios.post('/supplements', data, {
                     headers: { Authorization: `Bearer ${token}` }
                   });
                   alert('Supplement Logged! 💊');

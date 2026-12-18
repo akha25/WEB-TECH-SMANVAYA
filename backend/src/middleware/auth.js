@@ -3,12 +3,12 @@ const { User } = require('../models');
 
 const auth = async (req, res, next) => {
   try {
-    const token = req.header('Authorization')?.replace('Bearer ', '');
+    const token = /^Bearer (\S+)$/i.exec(req.header('Authorization') || '')?.[1];
     if (!token) {
       throw new Error();
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'samanvaya_secret_key');
+    const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
     const user = await User.findByPk(decoded.id);
 
     if (!user) {

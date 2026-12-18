@@ -31,16 +31,20 @@ exports.getAllUsers = async (req, res) => {
 };
 
 exports.updateUserRole = async (req, res) => {
+  const { role } = req.body || {};
+  if (!['user', 'volunteer', 'admin'].includes(role)) {
+    return res.status(400).send({ error: 'Select a valid role.' });
+  }
   try {
     const user = await User.findByPk(req.params.id);
     if (!user) {
       return res.status(404).send({ error: 'User not found' });
     }
-    user.role = req.body.role;
+    user.role = role;
     await user.save();
-    res.send(user);
+    res.send({ id: user.id, role: user.role });
   } catch (error) {
-    res.status(400).send(error);
+    throw error;
   }
 };
 
