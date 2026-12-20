@@ -290,18 +290,18 @@ const Dashboard = () => {
         )}
       </AnimatePresence>
       
-      <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+      <header className="studio-dashboard-hero flex flex-col xl:flex-row justify-between items-start xl:items-end gap-6">
         <div className="flex flex-col gap-2">
           <motion.h1 
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             className="text-4xl font-extrabold"
           >
-            {greeting}, {user?.name?.split(' ')[0]} 💪
+            {greeting}, {user?.name?.split(' ')[0] || 'there'}.
           </motion.h1>
-          <div className="flex items-center gap-4 text-textMuted font-medium">
+          <div className="studio-dashboard-date flex items-center gap-4 font-medium">
             <span className="flex items-center gap-2"><Calendar size={16} /> {today}</span>
-            <span className="flex items-center gap-2 text-accent font-bold"><Clock size={16} /> {timeStr}</span>
+            <span className="flex items-center gap-2"><Clock size={16} /> {timeStr}</span>
           </div>
         </div>
 
@@ -325,18 +325,17 @@ const Dashboard = () => {
         </div>
       </header>
 
-      {/* Main Stats with Streak - Horizontal Scroll on Mobile */}
-      <div className="flex overflow-x-auto pb-6 -mx-4 px-4 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-6 scrollbar-hide snap-x snap-mandatory">
-        <div className="flex-shrink-0 w-[85%] md:w-full mr-4 md:mr-0 snap-center">
-          <StatCard title="Today's Steps" value={todayLog.steps} unit="steps" trend={12} icon={Activity} color="var(--accent)" delay={0.1} onClick={() => setEditingStat({ type: 'steps', value: todayLog.steps })} />
+      <div className="studio-dashboard-stats">
+        <div>
+          <StatCard title="Today's Steps" value={todayLog.steps} unit="steps" icon={Activity} color="var(--accent)" delay={0.1} onClick={() => setEditingStat({ type: 'steps', value: todayLog.steps })} />
         </div>
-        <div className="flex-shrink-0 w-[85%] md:w-full mr-4 md:mr-0 snap-center">
-          <StatCard title="Calories Eaten" value={todayLog.calories} unit="kcal" trend={-5} icon={Flame} color="var(--danger)" delay={0.2} onClick={() => setEditingStat({ type: 'calories', value: todayLog.calories })} />
+        <div>
+          <StatCard title="Calories Eaten" value={todayLog.calories} unit="kcal" icon={Flame} color="var(--danger)" delay={0.2} onClick={() => setEditingStat({ type: 'calories', value: todayLog.calories })} />
         </div>
-        <div className="flex-shrink-0 w-[85%] md:w-full mr-4 md:mr-0 snap-center">
-          <StatCard title="Water Intake" value={todayLog.water} unit="L" trend={8} icon={Droplets} color="var(--accentAlt)" delay={0.3} onClick={() => setEditingStat({ type: 'water', value: todayLog.water })} />
+        <div>
+          <StatCard title="Water Intake" value={todayLog.water} unit="L" icon={Droplets} color="var(--accentAlt)" delay={0.3} onClick={() => setEditingStat({ type: 'water', value: todayLog.water })} />
         </div>
-        <div className="flex-shrink-0 w-[85%] md:w-full snap-center">
+        <div>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -346,10 +345,10 @@ const Dashboard = () => {
             <div className="flex items-center gap-3">
               <Zap className="text-accent fill-accent" size={32} />
               <h3 className="text-4xl font-black italic">
-                <CountUp end={7} duration={2} />
+                <CountUp end={new Set(logs.map((log) => log.date)).size} duration={.7} />
               </h3>
             </div>
-            <span className="text-[10px] font-bold text-accent uppercase tracking-widest">Day Streak 🔥</span>
+            <span className="text-[10px] font-bold text-accent uppercase tracking-widest">Days logged</span>
           </motion.div>
         </div>
       </div>
