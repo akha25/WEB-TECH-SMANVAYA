@@ -154,6 +154,8 @@ NODE_ENV=development
 
 Generate a unique signing secret with `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"` and set `JWT_SECRET`. For hosted sign-in, set the frontend build variable `VITE_API_URL` to the HTTPS backend URL ending in `/api`, and set the backend variable `CLIENT_ORIGINS` to the frontend's exact origin. The hosted demo keeps sign-in disabled until an API URL is configured. Initialize or migrate the production database separately before starting the backend.
 
+For an existing database, back it up and run `node scripts/ensure-health-log-index.js` from `backend` before deploying the daily log changes. The migration stops if duplicates exist and never modifies log records. Reconcile duplicates in staging before applying the index in production.
+
 ### 5. Seed the Database (Optional)
 Populate initial demo users, goals, and exercise categories:
 ```bash

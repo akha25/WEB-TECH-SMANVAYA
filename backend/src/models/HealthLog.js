@@ -41,6 +41,8 @@ const HealthLog = sequelize.define('HealthLog', {
     type: DataTypes.INTEGER,
     defaultValue: 0,
   },
+}, {
+  indexes: [{ name: 'health_logs_user_date_unique', unique: true, fields: ['userId', 'date'] }],
 });
 
 module.exports = HealthLog;
