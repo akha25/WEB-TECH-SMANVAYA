@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import axios from '../api';
+import { useLocation } from 'react-router-dom';
+import { localDateKey } from '../utils/localDate';
 import MiniLineChart from '../components/charts/MiniLineChart';
 import BarChart from '../components/charts/BarChart';
 import GoalWizard from '../components/GoalWizard';
@@ -113,6 +115,7 @@ const MetricInsight = ({ label, value, unit, icon: Icon, color }) => (
 );
 
 const Dashboard = () => {
+  const { state } = useLocation();
   const { user, updateProfile } = useAuth();
   const [logs, setLogs] = useState([]);
   const [goals, setGoals] = useState([]);
@@ -121,6 +124,9 @@ const Dashboard = () => {
   const [showGoalWizard, setShowGoalWizard] = useState(false);
   const [selectedProgressMetric, setSelectedProgressMetric] = useState('steps');
   const [editingStat, setEditingStat] = useState(null);
+  const [savingStat, setSavingStat] = useState(false);
+  const [statError, setStatError] = useState('');
+  const [loadError, setLoadError] = useState(false);
 
   const triggerConfetti = useCallback(() => {
     confetti({
@@ -153,6 +159,7 @@ const Dashboard = () => {
       ]);
       setLogs(logsRes.data);
       setGoals(goalsRes.data);
+      setLoadError(false);
       
       // Check if any goal reached 100% today
       const todayLog = logsRes.data[0];
@@ -164,7 +171,7 @@ const Dashboard = () => {
         }
       }
     } catch (err) {
-      console.error(err);
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -189,10 +196,16 @@ const Dashboard = () => {
   };
 
   const handleStatSave = async () => {
-    if (!editingStat) return;
+    if (!editingStat || savingStat) return;
+    if (String(editingStat.value).trim() === '') {
+      setStatError('Enter a measurement before saving.');
+      return;
+    }
+    setStatError('');
+    setSavingStat(true);
     try {
       const token = localStorage.getItem('token');
-      const date = new Date().toISOString().split('T')[0];
+      const date = localDateKey();
       
       const payload = { date, [editingStat.type]: Number(editingStat.value) };
       
@@ -203,11 +216,13 @@ const Dashboard = () => {
       setEditingStat(null);
       fetchData(); // Refresh UI
     } catch (error) {
-      console.error("Error saving stat:", error);
+      setStatError(error.response?.data?.error || 'Could not save this measurement. Try again.');
+    } finally {
+      setSavingStat(false);
     }
   };
 
-  const todayStr = currentTime.toISOString().split('T')[0];
+  const todayStr = localDateKey(currentTime);
   const today = currentTime.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const timeStr = currentTime.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const hour = currentTime.getHours();
@@ -243,6 +258,10 @@ const Dashboard = () => {
 
   return (
     <div className="flex flex-col gap-10 font-sans pb-20 relative">
+      {state?.healthLogSaved && <p role="status" className="glass rounded-2xl p-4">Health log saved for {state.healthLogSaved}.</p>}
+      {loadError && <div role="alert" className="glass rounded-2xl p-4">
+        Some dashboard data could not be loaded. <button type="button" className="underline" onClick={fetchData}>Retry</button>
+      </div>}
       <GoalWizard isOpen={showGoalWizard} onClose={() => setShowGoalWizard(false)} onGoalCreated={fetchData} />
       
       <AnimatePresence>
@@ -271,6 +290,7 @@ const Dashboard = () => {
                 onChange={e => setEditingStat({ ...editingStat, value: e.target.value })}
                 autoFocus
               />
+              {statError && <p role="alert">{statError}</p>}
               <div className="flex gap-4">
                 <button
                   onClick={() => setEditingStat(null)}

@@ -69,3 +69,27 @@ test('login returns a safe profile and profile edits persist', async () => {
   assert.equal(profile.name, 'Updated Member');
   assert.equal(Object.hasOwn(profile, 'password'), false);
 });
+
+test('daily logs reject invalid data, survive overlapping saves, and stay account-scoped', async () => {
+  const { HealthLog } = require('../src/models');
+  const date = '2026-04-30';
+  const save = (fields) => request('/health/log', {
+    method: 'POST', body: { date, ...fields }, token: session.token,
+  });
+  assert.equal((await save({ date: '2026-02-30', steps: 100 })).status, 400);
+  assert.equal((await save({ sleep: -1 })).status, 400);
+  const responses = await Promise.all([save({ steps: 1500 }), save({ water: 1.5 })]);
+  assert.deepEqual(responses.map((response) => response.status).sort(), [200, 201]);
+  assert.equal((await save({ steps: 1500 })).status, 200);
+  const count = await HealthLog.count({ where: { userId: session.user.id, date } });
+  assert.equal(count, 1);
+  const logs = await (await request('/health/logs', { token: session.token })).json();
+  assert.equal(logs[0].steps, 1500);
+  assert.equal(logs[0].water, 1.5);
+  const other = await request('/auth/register', {
+    method: 'POST', body: { ...credentials, email: 'other@example.test', name: 'Other Member' },
+  });
+  assert.equal(other.status, 201);
+  const { token } = await other.json();
+  assert.deepEqual(await (await request('/health/logs', { token })).json(), []);
+});
