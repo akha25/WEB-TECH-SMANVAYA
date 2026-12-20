@@ -2,7 +2,9 @@ import React, { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
-import { AnimatePresence } from 'framer-motion';
+import { MotionConfig } from 'framer-motion';
+import StudioShell from './components/StudioShell';
+import './studio.css';
 
 // Pages (Placeholder components)
 import LandingPage from './pages/LandingPage';
@@ -20,11 +22,7 @@ const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
 const WorkoutsPage = lazy(() => import('./pages/WorkoutsPage'));
 const MindfulnessPage = lazy(() => import('./pages/MindfulnessPage'));
 const CommunityPage = lazy(() => import('./pages/CommunityPage'));
-
-import Navbar from './components/Navbar';
-import BottomNav from './components/BottomNav';
-import ParticleBackground from './components/ParticleBackground';
-import AICoach from './components/AICoach';
+const AICoach = lazy(() => import('./components/AICoach'));
 
 const ProtectedRoute = ({ children, roles }) => {
   const { user, loading } = useAuth();
@@ -37,15 +35,10 @@ const ProtectedRoute = ({ children, roles }) => {
 };
 
 const AppContent = () => {
+  const { user } = useAuth();
   return (
-    <div className="min-h-screen relative overflow-hidden font-sans pb-mobile-nav">
-      <ParticleBackground />
-      <Navbar />
-      <BottomNav />
-      <AICoach />
-      <main id="main-content" tabIndex={-1} className="pt-20 pb-10 px-4 md:px-8 max-w-7xl mx-auto">
+    <StudioShell>
         <Suspense fallback={<p role="status" className="py-12 text-center">Loading page...</p>}>
-        <AnimatePresence mode="wait">
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/auth" element={<AuthPage />} />
@@ -62,11 +55,11 @@ const AppContent = () => {
             <Route path="/analytics" element={<ProtectedRoute roles={['admin']}><AnalyticsPage /></ProtectedRoute>} />
             <Route path="/progress" element={<ProtectedRoute><ProgressPage /></ProtectedRoute>} />
             <Route path="/community" element={<ProtectedRoute><CommunityPage /></ProtectedRoute>} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-        </AnimatePresence>
         </Suspense>
-      </main>
-    </div>
+        {user && <Suspense fallback={null}><AICoach /></Suspense>}
+    </StudioShell>
   );
 };
 
@@ -75,7 +68,7 @@ function App() {
     <ThemeProvider>
       <AuthProvider>
         <Router>
-          <AppContent />
+          <MotionConfig reducedMotion="user"><AppContent /></MotionConfig>
         </Router>
       </AuthProvider>
     </ThemeProvider>
